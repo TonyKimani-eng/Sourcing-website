@@ -1,5 +1,6 @@
 import { IphoneProductCard } from "@/components/IphoneProductCard";
 import { CatalogSection as CatalogSectionData, retailPriceKes } from "@/data/catalog";
+import { catalogProductImages } from "@/data/catalog-images";
 
 export function CatalogSection({ section }: { section: CatalogSectionData }) {
   return (
@@ -17,6 +18,7 @@ export function CatalogSection({ section }: { section: CatalogSectionData }) {
               product={{
                 name: product.name,
                 brand: section.title,
+                image: catalogProductImages[product.name],
                 storageOptions: product.variants.map((variant) => ({
                   storage: variant.label,
                   price: retailPriceKes(variant.rmb, section.kind)

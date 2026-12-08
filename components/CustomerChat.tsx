@@ -10,6 +10,8 @@ import {
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { siteContent } from "@/data/site";
 import { useAuth } from "@/components/Auth";
+import { MessageCircle, Send, X } from "lucide-react";
+import { WhatsAppIcon, whatsAppLink } from "@/components/WhatsAppIcon";
 
 const profileStorageKey = "teekay-chat-profile";
 
@@ -115,7 +117,7 @@ export function CustomerChat() {
     <div className="fixed bottom-4 right-4 z-50">
       {isOpen ? (
         <section
-          className="mb-3 flex h-[min(560px,calc(100vh-7rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+          className="menu-in mb-3 flex h-[min(560px,calc(100vh-7rem))] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
           aria-label="Customer service chat"
         >
           <header className="flex items-center justify-between bg-navy-950 px-4 py-3 text-white">
@@ -193,9 +195,10 @@ export function CustomerChat() {
               <button
                 type="submit"
                 disabled={sendState === "sending" || !isFirebaseConfigured}
-                className="inline-flex w-14 items-center justify-center rounded-lg bg-ember-500 text-sm font-black text-white transition hover:bg-navy-950 disabled:opacity-50"
+                className="inline-flex w-12 items-center justify-center rounded-lg bg-ember-500 text-white transition hover:bg-navy-950 disabled:opacity-50"
+                aria-label="Send message"
               >
-                Send
+                <Send className="h-5 w-5" />
               </button>
             </div>
             {sendState === "error" ? (
@@ -208,15 +211,36 @@ export function CustomerChat() {
         </section>
       ) : null}
 
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-navy-950 px-5 text-sm font-black text-white shadow-2xl transition hover:bg-teal-600"
-        aria-expanded={isOpen}
-      >
-        <span className="relative inline-flex h-3 w-3 rounded-full bg-teal-400 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-teal-400/60" />
-        {siteContent.chat.openLabel}
-      </button>
+      <div className="flex items-center justify-end gap-3">
+        {!isOpen ? (
+          <a
+            href={whatsAppLink(siteContent.brand.phone, "Hi Teekay, I'd like help importing from China.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            title="Chat on WhatsApp"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition hover:-translate-y-0.5 hover:scale-105"
+          >
+            <WhatsAppIcon className="h-6 w-6" />
+          </a>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setIsOpen((current) => !current)}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy-950 px-5 text-sm font-extrabold text-white shadow-2xl ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-teal-600"
+          aria-expanded={isOpen}
+        >
+          {isOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <span className="relative inline-flex">
+              <MessageCircle className="h-5 w-5" />
+              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 ring-2 ring-navy-950 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-teal-400/60" />
+            </span>
+          )}
+          <span className="hidden sm:inline">{isOpen ? "Close chat" : siteContent.chat.openLabel}</span>
+        </button>
+      </div>
     </div>
   );
 }

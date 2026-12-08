@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/components/Auth";
 import { assetPath } from "@/data/paths";
@@ -31,7 +31,7 @@ function formatStorage(storage: string) {
 
 function ProductPhoto({ src, alt, name }: { src?: string; alt: string; name: string }) {
   return (
-    <div className="relative h-56 overflow-hidden rounded-lg bg-slate-100">
+    <div className="relative h-56 overflow-hidden bg-slate-100">
       {src ? (
         <>
           <Image
@@ -44,10 +44,15 @@ function ProductPhoto({ src, alt, name }: { src?: string; alt: string; name: str
           <div className="absolute inset-0 bg-gradient-to-t from-navy-950/25 via-transparent to-transparent" />
         </>
       ) : (
-        <div className="flex h-full flex-col items-center justify-center bg-[linear-gradient(135deg,#e8f4f5,#f8fbff)] px-6 text-center">
-          <span className="flex h-16 w-12 items-center justify-center rounded-xl border-4 border-teal-600/35 bg-white text-2xl text-teal-600">+</span>
-          <span className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-teal-700">Photo coming soon</span>
-          <span className="mt-1 line-clamp-2 text-sm font-bold text-navy-950">{name}</span>
+        <div className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_30%_20%,rgba(17,169,157,0.18),transparent_60%),linear-gradient(160deg,#0a2d55,#031426)] px-6 text-center text-white">
+          <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold-400/10" />
+          <div className="absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-ember-500/10" />
+          <span className="relative flex h-20 w-12 items-center justify-center rounded-[14px] border-2 border-white/30 bg-white/5 shadow-[inset_0_0_0_3px_rgba(255,255,255,0.04)]">
+            <span className="absolute top-1.5 h-1 w-4 rounded-full bg-white/30" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-gold-400">TK</span>
+          </span>
+          <span className="relative mt-4 line-clamp-2 text-base font-black leading-tight">{name}</span>
+          <span className="relative mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">Photo on request</span>
         </div>
       )}
     </div>
@@ -60,6 +65,13 @@ export function IphoneProductCard({ product }: IphoneProductCardProps) {
   const [selectedColor, setSelectedColor] = useState(product.colorOptions?.[0] ?? "");
   const [showColorOptions, setShowColorOptions] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!justAdded) return undefined;
+    const timer = window.setTimeout(() => setJustAdded(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [justAdded]);
 
   const selectedOption = useMemo(
     () =>
@@ -69,7 +81,7 @@ export function IphoneProductCard({ product }: IphoneProductCardProps) {
   );
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-100 bg-white shadow-soft transition hover:-translate-y-1 hover:border-ember-500/30">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-ember-500/30 hover:shadow-[0_24px_60px_rgba(3,20,38,0.14)]">
       <ProductPhoto src={product.image} alt={`${product.name} product photo`} name={product.name} />
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-black uppercase text-teal-600">{product.brand}</p>
@@ -184,10 +196,13 @@ export function IphoneProductCard({ product }: IphoneProductCardProps) {
                 unitPrice: selectedOption.price,
                 quantity
               });
+              setJustAdded(true);
             }}
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-navy-950 px-4 text-sm font-black text-white transition hover:bg-ember-500"
+            className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-black text-white transition active:scale-[0.98] ${
+              justAdded ? "bg-teal-600" : "bg-navy-950 hover:bg-ember-500"
+            }`}
           >
-            Add to cart
+            {justAdded ? "✓ Added to cart" : "Add to cart"}
           </button>
         </div>
       </div>

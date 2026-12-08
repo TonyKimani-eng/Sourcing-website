@@ -1,16 +1,18 @@
+import type { ReactNode } from "react";
+
 export function IconBadge({
-  label,
+  children,
   className = ""
 }: {
-  label: string;
+  children: ReactNode;
   className?: string;
 }) {
   return (
     <div
-      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-sm font-black text-teal-600 ring-1 ring-teal-100 ${className}`}
+      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 [&>svg]:h-7 [&>svg]:w-7 ${className}`}
       aria-hidden="true"
     >
-      {label}
+      {children}
     </div>
   );
 }

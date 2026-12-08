@@ -44,6 +44,9 @@ type AuthMode = "signin" | "signup";
 type AuthStep = "phone" | "code" | "profile";
 type CheckoutStep = "cart" | "payment" | "submitted";
 
+const cartStorageKey = "teekay-cart";
+export const openCartEvent = "teekay:open-cart";
+
 const manualPaymentName = siteContent.brand.paymentName;
 const manualPaymentPhone = siteContent.brand.phone;
 
@@ -153,6 +156,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [cartToast, setCartToast] = useState<{ id: number; text: string } | null>(null);
+  const [hasLoadedCart, setHasLoadedCart] = useState(false);
+
+  // Keep the cart across page refreshes and between the home and products pages.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(cartStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CartItem[];
+        if (Array.isArray(parsed)) {
+          setCartItems(
+            parsed.filter(
+              (item) =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.productName === "string" &&
+                typeof item.unitPrice === "number" &&
+                typeof item.quantity === "number"
+            )
+          );
+        }
+      }
+    } catch {
+      window.localStorage.removeItem(cartStorageKey);
+    }
+    setHasLoadedCart(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedCart) return;
+    window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+  }, [cartItems, hasLoadedCart]);
+
+  useEffect(() => {
+    if (!cartToast) return undefined;
+    const timer = window.setTimeout(() => setCartToast(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [cartToast]);
 
   useEffect(() => {
     if (!auth) {
@@ -239,6 +280,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
           return [...currentItems, { ...item, id }];
+        });
+        setCartToast({
+          id: Date.now(),
+          text: `${item.quantity} × ${item.productName}${item.storage ? ` (${item.storage})` : ""} added to cart`
         });
       },
       updateQuantity: (id, quantity) => {
@@ -399,6 +444,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={value}>
       <CartContext.Provider value={cartValue}>
       {children}
+      {cartToast ? (
+        <div
+          key={cartToast.id}
+          role="status"
+          aria-live="polite"
+          className="toast-in fixed bottom-24 left-1/2 z-[80] flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-navy-950 p-3 pl-4 text-white shadow-2xl ring-1 ring-white/10"
+        >
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-500 text-sm font-black">✓</span>
+          <p className="min-w-0 flex-1 text-sm font-bold leading-5">{cartToast.text}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setCartToast(null);
+              window.dispatchEvent(new Event(openCartEvent));
+            }}
+            className="shrink-0 rounded-full bg-gold-400 px-4 py-2 text-xs font-black text-navy-950 transition hover:bg-white"
+          >
+            View cart
+          </button>
+        </div>
+      ) : null}
       {isOpen ? (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/75 px-4 py-6"
@@ -552,6 +618,12 @@ export function AuthButtons({ compact = false }: { compact?: boolean }) {
       setIsAccountOpen(false);
     }
   }, [user]);
+
+  useEffect(() => {
+    const openCart = () => setIsCartOpen(true);
+    window.addEventListener(openCartEvent, openCart);
+    return () => window.removeEventListener(openCartEvent, openCart);
+  }, []);
 
   if (user) {
     return (

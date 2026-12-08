@@ -39,6 +39,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "Plus Jakarta Sans Variable",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",

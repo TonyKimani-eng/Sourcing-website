@@ -11,6 +11,7 @@ import { catalogSections } from "@/data/catalog";
 import { assetPath } from "@/data/paths";
 import { siteContent } from "@/data/site";
 import { CustomerChat } from "@/components/CustomerChat";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: `Products | ${siteContent.brand.name}`,
@@ -154,6 +155,7 @@ export default function ProductsPage() {
       </section>
 
       <SourcingOrderForm />
+      <Footer onHome={false} />
       <CustomerChat />
     </main>
   );

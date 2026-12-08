@@ -4,9 +4,11 @@ import { useMemo, useState } from "react";
 import { PurchaseLink } from "@/components/Auth";
 import { Container } from "@/components/Container";
 
-const airUsdPerKg = 13;
-const seaKesPerCbm = 70000;
-const sourcingFeeKes = 5000;
+import { formatKesShort, rates } from "@/data/rates";
+
+const airUsdPerKg = rates.airUsdPerKg;
+const seaKesPerCbm = rates.seaKesPerCbm;
+const sourcingFeeKes = rates.sourcingFeeKes;
 
 function formatKes(value: number) {
   return new Intl.NumberFormat("en-KE", {
@@ -86,7 +88,7 @@ export function ImportCostAnalyzer() {
     <section id="cost-analyzer" className="bg-white py-16 sm:py-24">
       <Container>
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div>
+          <div data-reveal>
             <p className="text-sm font-black uppercase text-teal-600">Cost analyzer</p>
             <h2 className="mt-3 text-3xl font-black leading-tight text-navy-950 sm:text-4xl">
               Estimate your landed import cost before you ship
@@ -98,20 +100,20 @@ export function ImportCostAnalyzer() {
             <div className="mt-6 grid gap-3 text-sm font-bold text-slate-600 sm:grid-cols-3">
               <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
                 <span className="block text-xs font-black uppercase text-teal-600">Air</span>
-                <span className="mt-1 block text-lg font-black text-navy-950">13 USD/kg</span>
+                <span className="mt-1 block text-lg font-black text-navy-950">{airUsdPerKg} USD/kg</span>
               </div>
               <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
                 <span className="block text-xs font-black uppercase text-teal-600">Sea</span>
-                <span className="mt-1 block text-lg font-black text-navy-950">70k KES/CBM</span>
+                <span className="mt-1 block text-lg font-black text-navy-950">{formatKesShort(seaKesPerCbm)}/CBM</span>
               </div>
               <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
                 <span className="block text-xs font-black uppercase text-teal-600">Sourcing</span>
-                <span className="mt-1 block text-lg font-black text-navy-950">5k KES</span>
+                <span className="mt-1 block text-lg font-black text-navy-950">{formatKesShort(sourcingFeeKes)}</span>
               </div>
             </div>
           </div>
 
-          <div className="grid gap-5 rounded-lg border border-slate-200 bg-[#f8fbff] p-4 shadow-soft sm:p-6">
+          <div data-reveal style={{ ["--reveal-delay" as string]: "120ms" }} className="grid gap-5 rounded-2xl border border-slate-200 bg-[#f8fbff] p-4 shadow-soft sm:p-6">
             <div className="grid gap-2 sm:grid-cols-2">
               {(["air", "sea"] as const).map((option) => (
                 <button

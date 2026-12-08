@@ -1,4 +1,5 @@
 import { retailPriceKes } from "./catalog";
+import { formatKesShort, rates } from "./rates";
 
 const iphonePrice = (rmb: number) => retailPriceKes(rmb, "phone");
 
@@ -26,15 +27,15 @@ export const siteContent = {
     headline: "Ship Goods from China to Kenya - Fast, Affordable & Reliable",
     subheadline:
       "We help individuals and businesses source products from China and deliver safely to Kenya by air or sea.",
-    primaryCta: "Get Free Consultation",
-    secondaryCta: "Chat online"
+    primaryCta: "Start a sourcing order",
+    secondaryCta: "Get free consultation"
   },
   stats: [
-    { label: "By Air", value: "7-10 days" },
-    { label: "By Ship", value: "35-40 days" },
-    { label: "Air Freight", value: "13 USD per kg" },
-    { label: "Sea Freight", value: "70k KES per CBM" },
-    { label: "Sourcing Fee", value: "5k KES" }
+    { label: "By Air", value: rates.airDays },
+    { label: "By Ship", value: rates.seaDays },
+    { label: "Air Freight", value: `${rates.airUsdPerKg} USD per kg` },
+    { label: "Sea Freight", value: `${formatKesShort(rates.seaKesPerCbm)} per CBM` },
+    { label: "Sourcing Fee", value: formatKesShort(rates.sourcingFeeKes) }
   ],
   highlights: [
     "Supplier checks",
@@ -430,20 +431,20 @@ export const siteContent = {
   pricing: [
     {
       title: "Air Freight",
-      price: "13 USD",
+      price: `${rates.airUsdPerKg} USD`,
       unit: "per kg",
       description: "Best for urgent parcels, samples, electronics, and lightweight cargo.",
       highlight: true
     },
     {
       title: "Sea Freight",
-      price: "70k KES",
+      price: formatKesShort(rates.seaKesPerCbm),
       unit: "per CBM",
       description: "Ideal for furniture, wholesale stock, machines, and larger shipments."
     },
     {
       title: "Sourcing Fee",
-      price: "5k KES",
+      price: formatKesShort(rates.sourcingFeeKes),
       unit: "per order",
       description: "Supplier search, product verification, quote support, and order coordination. Deductible from your first order purchase."
     }
@@ -465,7 +466,7 @@ export const siteContent = {
     {
       question: "How long does shipping from China to Kenya take?",
       answer:
-        "Air freight typically takes about 7-10 days, while sea freight typically takes about 35-40 days depending on cargo readiness, route schedules, and customs processing."
+        `Air freight typically takes about ${rates.airDays}, while sea freight typically takes about ${rates.seaDays} depending on cargo readiness, route schedules, and customs processing.`
     },
     {
       question: "Can you help me source products from China?",

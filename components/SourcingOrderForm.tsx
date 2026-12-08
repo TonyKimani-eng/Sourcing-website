@@ -4,10 +4,11 @@ import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/Auth";
 import { siteContent } from "@/data/site";
+import { formatKesFull, rates } from "@/data/rates";
 import { saveInquiry, uploadInquiryPhotos } from "@/lib/inquiries";
 
 const maxPhotoCount = 4;
-const sourcingFeeKes = 5000;
+const sourcingFeeKes = rates.sourcingFeeKes;
 const manualPaymentName = siteContent.brand.paymentName;
 const manualPaymentPhone = siteContent.brand.phone;
 const maxPhotoSizeBytes = 5 * 1024 * 1024;
@@ -164,7 +165,7 @@ export function SourcingOrderForm() {
           priceEstimate: sourcingFeeKes,
           paymentMethod: "Manual M-Pesa",
           paymentStatus: "Payment submitted - awaiting admin confirmation",
-          paymentNote: "Customer submitted a manual M-Pesa code for the KES 5,000 sourcing fee. Confirm payment before reviewing the request.",
+          paymentNote: `Customer submitted a manual M-Pesa code for the ${formatKesFull(sourcingFeeKes)} sourcing fee. Confirm payment before reviewing the request.`,
           paymentCode: nextPaymentCode.toUpperCase()
         },
         {

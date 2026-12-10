@@ -5,9 +5,12 @@ import { AuthButtons, PurchaseLink } from "@/components/Auth";
 import { Container } from "@/components/Container";
 import { IphoneProductCard } from "@/components/IphoneProductCard";
 import { CatalogSection } from "@/components/CatalogSection";
-import { ProductCategoryMenu } from "@/components/ProductCategoryMenu";
+import { CategoryBar } from "@/components/CategoryBar";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { SourcingOrderForm } from "@/components/SourcingOrderForm";
+import { PhotoCredits } from "@/components/PhotoCredits";
 import { catalogSections } from "@/data/catalog";
+import { productCategories, totalModelCount } from "@/data/product-categories";
 import { assetPath } from "@/data/paths";
 import { siteContent } from "@/data/site";
 import { CustomerChat } from "@/components/CustomerChat";
@@ -16,17 +19,13 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: `Products | ${siteContent.brand.name}`,
   description:
-    "Browse product categories Teekay can help source from trusted China suppliers, including iPhones, watches, t-shirts, and caps."
+    "Shop refurbished iPhones, Samsung Galaxy, Google Pixel and Xiaomi phones, smartwatches, t-shirts and caps sourced from trusted China suppliers."
 };
 
 export default function ProductsPage() {
   const { brand, products } = siteContent;
-  const productLinks = [
-    { id: "iphones", label: "iPhones" },
-    ...catalogSections.map((section) => ({ id: section.id, label: section.title })),
-    { id: "t-shirts", label: "T-Shirts" },
-    { id: "caps", label: "Caps" }
-  ];
+  const categories = productCategories();
+  const totalModels = totalModelCount();
 
   return (
     <main className="min-h-screen bg-[#f8fbff] text-navy-950">
@@ -46,33 +45,21 @@ export default function ProductsPage() {
                 Teekay Products
               </span>
             </Link>
-            <nav className="hidden flex-1 items-center justify-center gap-2 lg:flex">
-              <ProductCategoryMenu
-                categories={productLinks}
-                buttonClassName="border-white/12 bg-transparent text-white/82 shadow-none hover:border-gold-400 hover:text-gold-400"
-              />
-              <a
-                href="#sourcing-order"
-                className="inline-flex min-h-10 items-center rounded-full border border-white/12 px-4 text-sm font-black text-white/82 transition hover:border-gold-400 hover:text-gold-400"
-              >
-                Sourcing order
-              </a>
-            </nav>
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="lg:hidden">
-                <ProductCategoryMenu
-                  categories={productLinks}
-                  label="Browse"
-                  buttonClassName="border-white/12 bg-transparent text-white/82 shadow-none hover:border-gold-400 hover:text-gold-400"
-                />
-              </div>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <Link href="/" className="hidden text-sm font-black text-white/70 transition hover:text-gold-400 sm:inline">
                 Home
               </Link>
+              <a
+                href="#sourcing-order"
+                className="hidden min-h-10 items-center rounded-full border border-white/15 px-4 text-sm font-black text-white/85 transition hover:border-gold-400 hover:text-gold-400 md:inline-flex"
+              >
+                Sourcing order
+              </a>
               <AuthButtons compact />
             </div>
           </header>
         </Container>
+        <CategoryBar categories={categories} totalModels={totalModels} />
       </section>
 
       <section className="relative overflow-hidden bg-navy-950 py-6 text-white sm:py-8">
@@ -85,11 +72,47 @@ export default function ProductsPage() {
               <h1 className="mt-3 text-2xl font-black leading-tight sm:text-4xl">
                 Supplier-backed product catalog
               </h1>
+              <p className="mt-2 text-sm font-bold leading-6 text-white/70 sm:text-base">
+                {categories.length} categories and {totalModels}+ models, from phones and smartwatches to apparel. Pick a
+                category to jump straight to it.
+              </p>
+          </div>
+          <div className="relative mt-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            {categories.map((category) => (
+              <a
+                key={category.id}
+                href={`#${category.id}`}
+                className="group flex min-w-0 items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.06] p-2.5 transition hover:-translate-y-0.5 hover:border-gold-400 hover:bg-white/10 sm:gap-3 sm:p-3"
+              >
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-500/15 text-teal-400 transition group-hover:bg-gold-400 group-hover:text-navy-950 sm:h-10 sm:w-10">
+                  <CategoryIcon name={category.icon} className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-black leading-tight sm:text-base">{category.label}</span>
+                  <span className="block truncate text-xs font-semibold text-white/55">
+                    {category.meta}
+                    <span className="hidden sm:inline"> · {category.highlights[0]}</span>
+                  </span>
+                </span>
+              </a>
+            ))}
+            <a
+              href="#sourcing-order"
+              className="group flex min-w-0 items-center gap-2.5 rounded-lg border border-dashed border-teal-400/50 p-2.5 transition hover:-translate-y-0.5 hover:border-gold-400 sm:gap-3 sm:p-3"
+            >
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ember-500 text-lg font-black text-white sm:h-10 sm:w-10">
+                +
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-black leading-tight text-teal-400 sm:text-base">Anything else</span>
+                <span className="block truncate text-xs font-semibold text-white/55">Request any product</span>
+              </span>
+            </a>
           </div>
         </Container>
       </section>
 
-      <section id="iphones" className="scroll-mt-24 bg-[#f8fbff] py-8 sm:py-12">
+      <section id="iphones" className="scroll-mt-12 bg-[#f8fbff] py-8 sm:py-12">
         <Container>
           <div className="mb-5 border-l-4 border-ember-500 pl-4">
             <div>
@@ -123,7 +146,7 @@ export default function ProductsPage() {
             {products.categories.filter((product) => product.title !== "iPhones" && product.title !== "Watches").map((product) => (
               <article
                 id={product.title.toLowerCase().replaceAll(" ", "-")}
-                className="relative scroll-mt-24 overflow-hidden rounded-lg border border-slate-100 bg-[#fbfdff] p-6 shadow-soft transition hover:-translate-y-1 hover:border-teal-500/30"
+                className="relative scroll-mt-12 overflow-hidden rounded-lg border border-slate-100 bg-[#fbfdff] p-6 shadow-soft transition hover:-translate-y-1 hover:border-teal-500/30"
                 key={product.title}
               >
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 to-gold-400" />
@@ -155,6 +178,7 @@ export default function ProductsPage() {
       </section>
 
       <SourcingOrderForm />
+      <PhotoCredits />
       <Footer onHome={false} />
       <CustomerChat />
     </main>

@@ -4,7 +4,7 @@ import { catalogProductImages } from "@/data/catalog-images";
 
 export function CatalogSection({ section }: { section: CatalogSectionData }) {
   return (
-    <section id={section.id} className="scroll-mt-24 border-t border-slate-100 bg-[#f8fbff] py-8 sm:py-12">
+    <section id={section.id} className="scroll-mt-12 border-t border-slate-100 bg-[#f8fbff] py-8 sm:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-5 border-l-4 border-teal-500 pl-4">
           <p className="text-sm font-black uppercase text-teal-600">{section.eyebrow}</p>

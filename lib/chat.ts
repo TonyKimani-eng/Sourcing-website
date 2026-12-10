@@ -49,6 +49,12 @@ export type ChatThread = {
   lastMessage: string;
   lastSender: "visitor" | "admin";
   unreadByAdmin: number;
+  status: "open" | "done";
+  updatedAtMs: number;
+};
+
+export type PublicChatSummary = {
+  lastSender: "visitor" | "admin";
   updatedAtMs: number;
 };
 
@@ -147,6 +153,27 @@ export async function subscribeToPublicChatMessages(
   return unsubscribe;
 }
 
+export async function subscribeToPublicChatSummary(
+  onChange: (summary: PublicChatSummary | null) => void
+) {
+  const { chatId, firestore } = await startOrResumePublicChat();
+  return onSnapshot(
+    doc(firestore, "chats", chatId),
+    (snapshot) => {
+      const data = snapshot.data();
+      if (!data) {
+        onChange(null);
+        return;
+      }
+      onChange({
+        lastSender: data.lastSender === "admin" ? "admin" : "visitor",
+        updatedAtMs: getTime(data.updatedAt)
+      });
+    },
+    () => onChange(null)
+  );
+}
+
 export function subscribeToAdminChats(
   onChange: (threads: ChatThread[]) => void,
   onError: () => void
@@ -168,6 +195,7 @@ export function subscribeToAdminChats(
             lastMessage: String(data.lastMessage ?? ""),
             lastSender: data.lastSender === "admin" ? "admin" : "visitor",
             unreadByAdmin: Number(data.unreadByAdmin ?? 0),
+            status: data.status === "done" ? "done" : "open",
             updatedAtMs: getTime(data.updatedAt)
           } as ChatThread;
         })
@@ -218,6 +246,7 @@ export async function sendAdminChatMessage(chatId: string, text: string) {
     lastMessage: cleanText,
     lastSender: "admin",
     unreadByAdmin: 0,
+    status: "open",
     updatedAt: serverTimestamp()
   });
 }
@@ -225,4 +254,9 @@ export async function sendAdminChatMessage(chatId: string, text: string) {
 export async function markChatRead(chatId: string) {
   if (!db) return;
   await updateDoc(doc(db, "chats", chatId), { unreadByAdmin: 0 });
+}
+
+export async function setChatStatus(chatId: string, status: "open" | "done") {
+  if (!db) return;
+  await updateDoc(doc(db, "chats", chatId), { status, unreadByAdmin: 0 });
 }

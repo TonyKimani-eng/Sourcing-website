@@ -5,7 +5,8 @@ import {
   ChatMessage,
   getChatErrorMessage,
   sendVisitorMessage,
-  subscribeToPublicChatMessages
+  subscribeToPublicChatMessages,
+  subscribeToPublicChatSummary
 } from "@/lib/chat";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { siteContent } from "@/data/site";
@@ -14,6 +15,7 @@ import { MessageCircle, Send, X } from "lucide-react";
 import { WhatsAppIcon, whatsAppLink } from "@/components/WhatsAppIcon";
 
 const profileStorageKey = "teekay-chat-profile";
+const lastSeenStorageKey = "teekay-chat-last-seen";
 
 export function CustomerChat() {
   const { user } = useAuth();
@@ -25,6 +27,8 @@ export function CustomerChat() {
   const [sendState, setSendState] = useState<"idle" | "sending" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [hasStarted, setHasStarted] = useState(false);
+  const [hasHistory, setHasHistory] = useState(false);
+  const [hasNewReply, setHasNewReply] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +47,7 @@ export function CustomerChat() {
       setVisitorName(profile.name ?? "");
       setVisitorContact(profile.contact ?? "");
       setHasStarted(Boolean(profile.name && profile.contact));
+      setHasHistory(Boolean(profile.name && profile.contact));
     } catch {
       window.localStorage.removeItem(profileStorageKey);
     }
@@ -87,6 +92,35 @@ export function CustomerChat() {
     };
   }, [hasStarted, isOpen]);
 
+  // Watch for replies from the team so the chat bubble can show a "new reply" dot.
+  useEffect(() => {
+    if (!hasHistory || !isFirebaseConfigured) return undefined;
+
+    let unsubscribe: (() => void) | undefined;
+    let isActive = true;
+    void subscribeToPublicChatSummary((summary) => {
+      if (!isActive) return;
+      const lastSeen = Number(window.localStorage.getItem(lastSeenStorageKey) ?? 0);
+      setHasNewReply(Boolean(summary && summary.lastSender === "admin" && summary.updatedAtMs > lastSeen));
+    })
+      .then((nextUnsubscribe) => {
+        if (isActive) unsubscribe = nextUnsubscribe;
+        else nextUnsubscribe();
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isActive = false;
+      unsubscribe?.();
+    };
+  }, [hasHistory]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    window.localStorage.setItem(lastSeenStorageKey, String(Date.now()));
+    setHasNewReply(false);
+  }, [isOpen, messages]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -104,6 +138,7 @@ export function CustomerChat() {
         JSON.stringify({ name: visitorName.trim(), contact: visitorContact.trim() })
       );
       setHasStarted(true);
+      setHasHistory(true);
       setMessage("");
       setSendState("idle");
     } catch (error) {
@@ -235,10 +270,16 @@ export function CustomerChat() {
           ) : (
             <span className="relative inline-flex">
               <MessageCircle className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 ring-2 ring-navy-950 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-teal-400/60" />
+              {hasNewReply ? (
+                <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-500 ring-2 ring-navy-950 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-red-500/60" />
+              ) : (
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 ring-2 ring-navy-950 before:absolute before:inset-0 before:animate-ping before:rounded-full before:bg-teal-400/60" />
+              )}
             </span>
           )}
-          <span className="hidden sm:inline">{isOpen ? "Close chat" : siteContent.chat.openLabel}</span>
+          <span className={isOpen || !hasNewReply ? "hidden sm:inline" : "inline"}>
+            {isOpen ? "Close chat" : hasNewReply ? "New reply from us" : siteContent.chat.openLabel}
+          </span>
         </button>
       </div>
     </div>

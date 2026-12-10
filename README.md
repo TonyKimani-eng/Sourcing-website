@@ -53,7 +53,16 @@ firebase deploy --only firestore:rules,storage
 
 Reference photos must be images no larger than 5 MB each. If chat reports `auth/operation-not-allowed`, enable Anonymous sign-in. If photo uploads report `storage/unauthorized`, confirm the signed-in account and deployed Storage rules belong to the Firebase project configured in `.env.local`.
 
-## WhatsApp alerts for website chat
+## Website chat inbox
+
+Customer chats appear at the top of the admin dashboard (`/admin`), split into
+**Open** and **Done**. Click **Turn on sound & pop-up alerts** once to get a chime
+and a browser pop-up whenever a customer writes while the admin page is open.
+Each chat has WhatsApp / Call / Email buttons for the customer's contact, and a
+**Mark done** button. If the customer writes again, the chat moves back to Open.
+Customers see a red "New reply from us" dot on the chat button when you answer.
+
+## WhatsApp alerts for website chat (optional, not set up)
 
 Customer conversations stay in the website and are answered in the admin dashboard.
 A Firestore-triggered function sends the owner a WhatsApp Cloud API alert when a

@@ -362,6 +362,8 @@ export function AdminDashboard() {
           <h1 className="mt-2 text-3xl font-black text-navy-950 sm:text-4xl">Customer requests</h1>
         </div>
 
+        <AdminChatPanel />
+
         <div className="mb-6 grid gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-soft">
             <p className="text-xs font-black uppercase text-slate-500">Total</p>
@@ -405,7 +407,6 @@ export function AdminDashboard() {
           ))}
         </div>
         <AdminTestimonials />
-        <AdminChatPanel />
       </Container>
     </main>
   );

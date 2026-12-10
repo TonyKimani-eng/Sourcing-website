@@ -870,5 +870,61 @@
     "reason": "PDD reopened to homepage successfully, but search still shows 系统繁忙/请稍后再试 after refresh; no accessible listing image recorded.",
     "source": "Pinduoduo mobile search",
     "checkedAt": "2026-12-10T14:22:48.073Z"
+  },
+  {
+    "product": "POCO K70 Ultra",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:23:10.718Z"
+  },
+  {
+    "product": "POCO K50",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:23:50.982Z"
+  },
+  {
+    "product": "POCO K40",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:24:15.516Z"
+  },
+  {
+    "product": "POCO K30",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:24:35.469Z"
+  },
+  {
+    "product": "Huawei Watch GT6",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:25:01.926Z"
+  },
+  {
+    "product": "Huawei Watch GT5",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:25:30.025Z"
+  },
+  {
+    "product": "Huawei Watch GT4",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:26:08.958Z"
+  },
+  {
+    "product": "Huawei Watch GT3",
+    "matched": false,
+    "reason": "PDD search remains blocked with 系统繁忙/请稍后再试; no accessible listing image recorded.",
+    "source": "Pinduoduo mobile search",
+    "checkedAt": "2026-12-10T14:26:31.242Z"
   }
 ]

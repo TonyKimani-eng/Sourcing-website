@@ -109,3 +109,59 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Phone sign-in dialog ---------- */
+
+.auth-sheet-in {
+  animation: auth-sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes auth-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.otp-shake {
+  animation: otp-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes otp-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+.auth-pop {
+  animation: auth-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@keyframes auth-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The invisible reCAPTCHA badge is hidden; the sign-in dialog shows the required Google attribution text instead. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-sheet-in,
+  .otp-shake,
+  .auth-pop {
+    animation: none;
+  }
+}

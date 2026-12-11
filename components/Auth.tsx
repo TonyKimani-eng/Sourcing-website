@@ -13,15 +13,12 @@ import {
 import { createPortal } from "react-dom";
 import {
   onAuthStateChanged,
-  PhoneAuthProvider,
-  RecaptchaVerifier,
   sendEmailVerification,
-  signInWithCredential,
   signOut as firebaseSignOut,
-  updateProfile,
   verifyBeforeUpdateEmail
 } from "firebase/auth";
-import { auth, isFirebaseConfigured } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
+import { AuthMode, PhoneAuthDialog } from "@/components/PhoneAuthDialog";
 import {
   InquiryInput,
   SavedInquiry,
@@ -40,8 +37,6 @@ import { siteContent } from "@/data/site";
 import { isAdminPhone } from "@/lib/admin";
 import { routePath } from "@/data/paths";
 
-type AuthMode = "signin" | "signup";
-type AuthStep = "phone" | "code" | "profile";
 type CheckoutStep = "cart" | "payment" | "submitted";
 
 const cartStorageKey = "teekay-cart";
@@ -87,41 +82,6 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-function getAuthErrorMessage(error: unknown) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    typeof error.code === "string"
-  ) {
-    const messages: Record<string, string> = {
-      "auth/api-key-not-valid": "Firebase API key is not valid. Check NEXT_PUBLIC_FIREBASE_API_KEY.",
-      "auth/app-not-authorized": "This website domain is not authorized in Firebase Authentication.",
-      "auth/billing-not-enabled": "Phone OTP needs Firebase billing enabled, or use a Firebase test phone number.",
-      "auth/configuration-not-found": "Firebase Authentication is not enabled for this project.",
-      "auth/invalid-email": "Please enter a valid email address.",
-      "auth/invalid-phone-number": "Enter the phone number in international format, for example +254712345678.",
-      "auth/invalid-verification-code": "The OTP code is incorrect. Please check it and try again.",
-      "auth/missing-verification-code": "Enter the OTP code sent to your phone.",
-      "auth/network-request-failed": "Could not reach Firebase. Check your internet connection.",
-      "auth/operation-not-allowed": "Phone sign-in is not enabled in Firebase. Enable Phone under Authentication > Sign-in method.",
-      "auth/quota-exceeded": "SMS limit reached. Please try again later.",
-      "auth/requires-recent-login": "Please sign in again before updating this account.",
-      "auth/requests-from-referer-are-blocked": "This website domain is blocked by the Firebase API key settings.",
-      "auth/too-many-requests": "Too many attempts. Please try again later.",
-      "auth/user-disabled": "This account has been disabled."
-    };
-
-    return messages[error.code] ?? `Authentication failed (${error.code}). Please try again.`;
-  }
-
-  return "Authentication failed. Please try again.";
-}
-
-function isValidPhone(value: string) {
-  return value.startsWith("+") && value.replace(/\D/g, "").length >= 8;
-}
-
 function useAuthContext() {
   const context = useContext(AuthContext);
 
@@ -150,12 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [mode, setMode] = useState<AuthMode>("signin");
-  const [step, setStep] = useState<AuthStep>("phone");
-  const [verificationId, setVerificationId] = useState("");
-  const [phoneForVerification, setPhoneForVerification] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
   const [cartToast, setCartToast] = useState<{ id: number; text: string } | null>(null);
   const [hasLoadedCart, setHasLoadedCart] = useState(false);
 
@@ -219,28 +174,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const resetAuthForm = useCallback(() => {
-    setStep("phone");
-    setVerificationId("");
-    setPhoneForVerification("");
-    setErrorMessage("");
-    setIsSubmitting(false);
-  }, []);
-
   const openAuth = useCallback((nextMode: AuthMode = "signin") => {
     setMode(nextMode);
-    resetAuthForm();
     setIsOpen(true);
-  }, [resetAuthForm]);
-
-  const closeAuth = useCallback(async () => {
-    if (step === "profile" && auth?.currentUser && !auth.currentUser.displayName) {
-      await firebaseSignOut(auth);
-    }
-
-    resetAuthForm();
-    setIsOpen(false);
-  }, [resetAuthForm, step]);
+  }, []);
 
   const signOut = useCallback(async () => {
     if (auth) {
@@ -300,146 +237,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [cartItems]);
 
-  const sendPhoneCode = async (phone: string) => {
-    if (!auth) {
-      setErrorMessage("Firebase is not configured yet. Add your Firebase env vars first.");
-      return;
-    }
-
-    if (!isValidPhone(phone)) {
-      setErrorMessage("Enter the phone number in international format, for example +254712345678.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    try {
-      const verifier = new RecaptchaVerifier(auth, "auth-recaptcha", {
-        size: "invisible"
-      });
-      const phoneProvider = new PhoneAuthProvider(auth);
-      const nextVerificationId = await phoneProvider.verifyPhoneNumber(phone, verifier);
-
-      setVerificationId(nextVerificationId);
-      setPhoneForVerification(phone);
-      setStep("code");
-    } catch (error) {
-      setErrorMessage(getAuthErrorMessage(error));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const verifyPhoneCode = async (otp: string) => {
-    if (!auth || !verificationId) {
-      setErrorMessage("Start again so we can verify your phone number.");
-      return;
-    }
-
-    if (!otp) {
-      setErrorMessage("Enter the OTP code sent to your phone.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    try {
-      const credential = PhoneAuthProvider.credential(verificationId, otp);
-      const result = await signInWithCredential(auth, credential);
-
-      if (!result.user.displayName) {
-        setStep("profile");
-        return;
-      }
-
-      resetAuthForm();
-      setIsOpen(false);
-    } catch (error) {
-      setErrorMessage(getAuthErrorMessage(error));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const completeProfile = async (name: string, email: string) => {
-    if (!auth?.currentUser) {
-      setErrorMessage("Sign in again before completing your profile.");
-      return;
-    }
-
-    if (!name.trim()) {
-      setErrorMessage("Enter your full name.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    const currentUser = auth.currentUser;
-    const nextName = name.trim();
-    const nextEmail = email.trim();
-
-    try {
-      await updateProfile(currentUser, { displayName: nextName });
-      setUser({
-        uid: currentUser.uid,
-        name: nextName,
-        email: currentUser.email ?? "",
-        emailVerified: currentUser.emailVerified,
-        phone: currentUser.phoneNumber ?? ""
-      });
-    } catch (error) {
-      setErrorMessage(getAuthErrorMessage(error));
-      setIsSubmitting(false);
-      return;
-    }
-
-    if (nextEmail) {
-      await verifyBeforeUpdateEmail(currentUser, nextEmail).catch(() => undefined);
-    }
-
-    try {
-      setUser({
-        uid: currentUser.uid,
-        name: nextName,
-        email: currentUser.email || "",
-        emailVerified: currentUser.emailVerified,
-        phone: currentUser.phoneNumber ?? ""
-      });
-      resetAuthForm();
-      setIsOpen(false);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-    const phone = String(formData.get("phone") ?? "").trim();
-    const otp = String(formData.get("otp") ?? "").trim();
-    const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-
-    if (step === "phone") {
-      await sendPhoneCode(phone);
-      return;
-    }
-
-    if (step === "code") {
-      await verifyPhoneCode(otp);
-      return;
-    }
-
-    await completeProfile(name, email);
-  };
-
-  const title = mode === "signin" ? "Sign in to purchase" : "Create account";
-  const eyebrow = mode === "signin" ? "Welcome back" : "Phone verification";
-
   return (
     <AuthContext.Provider value={value}>
       <CartContext.Provider value={cartValue}>
@@ -466,141 +263,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         </div>
       ) : null}
       {isOpen ? (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/75 px-4 py-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="auth-title"
-          onClick={closeAuth}
-        >
-          <div
-            className="w-full max-w-md rounded-lg bg-white p-5 shadow-soft sm:p-6"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-black uppercase text-teal-600">{eyebrow}</p>
-                <h2 id="auth-title" className="mt-1 text-2xl font-black text-navy-950">
-                  {step === "profile" ? "Complete your account" : title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeAuth}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl font-black leading-none text-navy-950 transition hover:bg-ember-500 hover:text-white"
-                aria-label="Close sign in dialog"
-              >
-                x
-              </button>
-            </div>
-
-            <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
-              {!isFirebaseConfigured ? (
-                <div className="rounded-lg border border-ember-500/30 bg-ember-500/10 p-3 text-sm font-bold leading-6 text-ember-600">
-                  Firebase is not configured yet. Add your Firebase project values to the
-                  environment before using real sign in.
-                </div>
-              ) : null}
-              {errorMessage ? (
-                <div className="rounded-lg border border-ember-500/30 bg-ember-500/10 p-3 text-sm font-bold leading-6 text-ember-600">
-                  {errorMessage}
-                </div>
-              ) : null}
-
-              {step === "phone" ? (
-                <label className="grid gap-2">
-                  <span className="text-sm font-black text-navy-950">Phone number</span>
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                    className="min-h-12 rounded-lg border border-slate-200 px-4 font-bold text-navy-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                    placeholder="+254712345678"
-                  />
-                </label>
-              ) : null}
-
-              {step === "code" ? (
-                <>
-                  <div className="rounded-lg border border-teal-500/30 bg-teal-500/10 p-3 text-sm font-bold leading-6 text-teal-700">
-                    We sent a verification code to {phoneForVerification}. Enter it to continue.
-                  </div>
-                  <label className="grid gap-2">
-                    <span className="text-sm font-black text-navy-950">Verification code</span>
-                    <input
-                      name="otp"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      required
-                      className="min-h-12 rounded-lg border border-slate-200 px-4 font-bold text-navy-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                      placeholder="6-digit code"
-                    />
-                  </label>
-                </>
-              ) : null}
-
-              {step === "profile" ? (
-                <>
-                  <div className="rounded-lg border border-teal-500/30 bg-teal-500/10 p-3 text-sm font-bold leading-6 text-teal-700">
-                    Phone verified. Add your name, and optionally add an email address.
-                  </div>
-                  <label className="grid gap-2">
-                    <span className="text-sm font-black text-navy-950">Full name</span>
-                    <input
-                      name="name"
-                      type="text"
-                      required
-                      autoComplete="name"
-                      className="min-h-12 rounded-lg border border-slate-200 px-4 font-bold text-navy-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                      placeholder="Your name"
-                    />
-                  </label>
-                  <label className="grid gap-2">
-                    <span className="text-sm font-black text-navy-950">Email address optional</span>
-                    <input
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      className="min-h-12 rounded-lg border border-slate-200 px-4 font-bold text-navy-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                      placeholder="Email is optional"
-                    />
-                  </label>
-                </>
-              ) : null}
-
-              <div id="auth-recaptcha" />
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-1 inline-flex min-h-12 items-center justify-center rounded-full bg-ember-500 px-5 text-sm font-black text-white transition hover:bg-navy-950 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {isSubmitting
-                  ? "Please wait..."
-                  : step === "phone"
-                    ? "Continue"
-                    : step === "code"
-                      ? "Verify"
-                      : "Finish"}
-              </button>
-            </form>
-
-            <div className="mt-5 border-t border-slate-200 pt-4 text-center text-sm font-bold text-slate-600">
-              {mode === "signin" ? "Need an account?" : "Already have an account?"}{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode(mode === "signin" ? "signup" : "signin");
-                  resetAuthForm();
-                }}
-                className="font-black text-teal-600 underline decoration-teal-500 decoration-2 underline-offset-4"
-              >
-                {mode === "signin" ? "Sign up" : "Sign in"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <PhoneAuthDialog
+          mode={mode}
+          onModeChange={setMode}
+          onClose={() => setIsOpen(false)}
+          onProfileSaved={setUser}
+        />
       ) : null}
       </CartContext.Provider>
     </AuthContext.Provider>

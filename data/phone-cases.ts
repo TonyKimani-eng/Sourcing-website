@@ -15,11 +15,17 @@ export type PhoneCaseSection = {
 
 const KES_PER_RMB = 20;
 const CASE_MARGIN = 0.3;
+const CASE_MIN_PROFIT_KES = 500;
 const CASE_SHIPPING_KES = 500;
 
-/** Supplier cost + 30% margin + KSh 500 shipping per case, rounded up to the next KSh 10. */
+/**
+ * Supplier cost + profit + KSh 500 shipping per case, rounded up to the next KSh 10.
+ * Profit is 30% of the cost, but never less than KSh 500.
+ */
 export function phoneCasePriceKes(rmb: number) {
-  return Math.ceil((rmb * KES_PER_RMB * (1 + CASE_MARGIN) + CASE_SHIPPING_KES) / 10) * 10;
+  const cost = rmb * KES_PER_RMB;
+  const profit = Math.max(CASE_MIN_PROFIT_KES, cost * CASE_MARGIN);
+  return Math.ceil((cost + profit + CASE_SHIPPING_KES) / 10) * 10;
 }
 
 /** Newest first. The 18 series only has Pro models so far. */
@@ -35,6 +41,10 @@ const iphones = (newest: number, oldest: number): string[] => {
 const image = (file: string) => `/catalog/cases/${file}.jpg`;
 
 const iphoneCases: PhoneCase[] = [
+  { name: "Embossed Floral Zipper Wallet Case", rmb: 28.38, image: image("iphone-zipper-wallet"), models: iphones(18, 12) },
+  { name: "3D Candy Heart Glow Case", rmb: 17.9, image: image("iphone-candy-heart"), models: iphones(15, 13) },
+  { name: "Plaid Puppy Bow Case", rmb: 13.89, image: image("iphone-plaid-puppy"), models: iphones(18, 15) },
+  { name: "Burgundy Leopard Luxe Case", rmb: 10.62, image: image("iphone-burgundy-leopard"), models: iphones(18, 14) },
   { name: "Crystal Tulip Rhinestone Case", rmb: 16.69, image: image("iphone-crystal-tulip"), models: iphones(16, 13) },
   { name: "Painted Flower Garden Case", rmb: 15.89, image: image("iphone-painted-flower"), models: iphones(15, 14) },
   { name: "Seashell Butterfly Case", rmb: 20.03, image: image("iphone-seashell-butterfly"), models: iphones(17, 15) },
@@ -45,7 +55,6 @@ const iphoneCases: PhoneCase[] = [
   { name: "Love Mirror Diamond Case", rmb: 12.02, image: image("iphone-love-mirror"), models: iphones(16, 11) },
   { name: "Rose Rhinestone Case", rmb: 10.22, image: image("iphone-rose-rhinestone"), models: iphones(18, 14) },
   { name: "Ditsy Blue Floral Matte Case", rmb: 12.02, image: image("iphone-blue-floral"), models: iphones(17, 13) },
-  { name: "3D Heart Silicone Case", rmb: 3.88, image: image("iphone-3d-heart"), models: iphones(16, 11) },
   { name: "Pink Bow & Hearts Case", rmb: 6.61, image: image("iphone-pink-bow-hearts"), models: iphones(17, 13) },
   { name: "Black Bow Pearl Clear Case", rmb: 5.88, image: image("iphone-black-bow"), models: iphones(16, 11) },
   { name: "Bow Bunny Double-Layer Case", rmb: 13.16, image: image("iphone-bow-bunny"), models: iphones(15, 13) },
@@ -56,10 +65,7 @@ const iphoneCases: PhoneCase[] = [
   { name: "Embossed Rose Silicone Case", rmb: 7.48, image: image("iphone-embossed-rose"), models: iphones(16, 13) },
   { name: "Embroidered Cat Leather Case", rmb: 12.96, image: image("iphone-embroidered-cat"), models: iphones(17, 11) },
   { name: "Peeking Cat Leather Case", rmb: 14.09, image: image("iphone-peeking-cat"), models: ["iPhone 16 Pro Max", "iPhone 16"] },
-  { name: "Rainbow Wave Case", rmb: 5.68, image: image("iphone-rainbow-wave"), models: iphones(17, 14) },
-  { name: "Mountain Silhouette Case", rmb: 2.61, image: image("iphone-mountain"), models: iphones(15, 12) },
-  { name: "Love You Hearts Case", rmb: 5.28, image: image("iphone-love-you"), models: iphones(18, 14) },
-  { name: "Classic Leather Case", rmb: 7.35, image: image("iphone-classic-leather"), models: iphones(17, 16) }
+  { name: "Rainbow Wave Case", rmb: 5.68, image: image("iphone-rainbow-wave"), models: iphones(17, 14) }
 ];
 
 export const phoneCaseSections: PhoneCaseSection[] = [

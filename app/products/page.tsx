@@ -5,11 +5,13 @@ import { AuthButtons, PurchaseLink } from "@/components/Auth";
 import { Container } from "@/components/Container";
 import { IphoneProductCard } from "@/components/IphoneProductCard";
 import { CatalogSection } from "@/components/CatalogSection";
+import { PhoneCaseShop } from "@/components/PhoneCaseShop";
 import { CategoryBar } from "@/components/CategoryBar";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { SourcingOrderForm } from "@/components/SourcingOrderForm";
 import { PhotoCredits } from "@/components/PhotoCredits";
 import { catalogSections } from "@/data/catalog";
+import { phoneCaseListings } from "@/data/phone-cases";
 import { productCategories, totalModelCount } from "@/data/product-categories";
 import { assetPath } from "@/data/paths";
 import { siteContent } from "@/data/site";
@@ -19,7 +21,7 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: `Products | ${siteContent.brand.name}`,
   description:
-    "Shop refurbished iPhones, Samsung Galaxy, Google Pixel and Xiaomi phones, smartwatches, t-shirts and caps sourced from trusted China suppliers."
+    "Shop refurbished iPhones, Samsung Galaxy, Google Pixel and Xiaomi phones, phone cases, smartwatches, t-shirts and caps sourced from trusted China suppliers."
 };
 
 export default function ProductsPage() {
@@ -133,6 +135,8 @@ export default function ProductsPage() {
       {catalogSections.map((section) => (
         <CatalogSection section={section} key={section.id} />
       ))}
+
+      <PhoneCaseShop listings={phoneCaseListings} />
 
       <section className="bg-white py-10 sm:py-14">
         <Container>

@@ -515,7 +515,7 @@ function CartPanel({ onClose }: { onClose: () => void }) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-black text-navy-950">{item.productName}</p>
                     <p className="mt-1 text-xs font-bold text-slate-500">
-                      {item.storage} / {item.color}
+                      {[item.storage, item.color].filter(Boolean).join(" / ")}
                     </p>
                   </div>
                   <button

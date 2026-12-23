@@ -8,7 +8,6 @@ import { formatKesShort, rates } from "@/data/rates";
 
 const airUsdPerKg = rates.airUsdPerKg;
 const seaKesPerCbm = rates.seaKesPerCbm;
-const sourcingFeeKes = rates.sourcingFeeKes;
 
 function formatKes(value: number) {
   return new Intl.NumberFormat("en-KE", {
@@ -66,7 +65,7 @@ export function ImportCostAnalyzer() {
   const result = useMemo(() => {
     const freight =
       method === "air" ? weightKg * airUsdPerKg * usdRate : volumeCbm * seaKesPerCbm;
-    const totalCost = productCost + sourcingFeeKes + freight;
+    const totalCost = productCost + freight;
     const costPerItem = quantity > 0 ? totalCost / quantity : 0;
     const projectedRevenue = sellPrice * quantity;
     const projectedProfit = projectedRevenue - totalCost;
@@ -97,7 +96,7 @@ export function ImportCostAnalyzer() {
               Compare air or sea freight, add your product cost, and see the estimated total,
               unit cost, and resale margin using Teekay&apos;s standard rates.
             </p>
-            <div className="mt-6 grid gap-3 text-sm font-bold text-slate-600 sm:grid-cols-3">
+            <div className="mt-6 grid gap-3 text-sm font-bold text-slate-600 sm:grid-cols-2">
               <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
                 <span className="block text-xs font-black uppercase text-teal-600">Air</span>
                 <span className="mt-1 block text-lg font-black text-navy-950">{airUsdPerKg} USD/kg</span>
@@ -105,10 +104,6 @@ export function ImportCostAnalyzer() {
               <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
                 <span className="block text-xs font-black uppercase text-teal-600">Sea</span>
                 <span className="mt-1 block text-lg font-black text-navy-950">{formatKesShort(seaKesPerCbm)}/CBM</span>
-              </div>
-              <div className="rounded-lg border border-slate-200 bg-[#f8fbff] p-4">
-                <span className="block text-xs font-black uppercase text-teal-600">Sourcing</span>
-                <span className="mt-1 block text-lg font-black text-navy-950">{formatKesShort(sourcingFeeKes)}</span>
               </div>
             </div>
           </div>

@@ -721,7 +721,7 @@ function getCustomerOrderStatus(inquiry: SavedInquiry) {
     }
 
     if (inquiry.status === "Paid") {
-      return "Payment confirmed - awaiting review";
+      return "Payment confirmed";
     }
 
     return inquiry.status;

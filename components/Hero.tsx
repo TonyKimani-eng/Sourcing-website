@@ -63,14 +63,12 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="mt-14 grid grid-cols-2 gap-3 sm:mt-16 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-2 gap-3 sm:mt-16 lg:grid-cols-4">
           {stats.map((stat, index) => (
             <div
               data-reveal
               style={{ ["--reveal-delay" as string]: `${index * 70}ms` }}
-              className={`relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white p-4 shadow-soft transition hover:-translate-y-1 sm:p-5 ${
-                index === stats.length - 1 ? "col-span-2 lg:col-span-1" : ""
-              }`}
+              className="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white p-4 shadow-soft transition hover:-translate-y-1 sm:p-5"
               key={stat.label}
             >
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ember-500 to-gold-400" />

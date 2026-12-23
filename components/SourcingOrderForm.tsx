@@ -3,21 +3,12 @@
 import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/Auth";
-import { siteContent } from "@/data/site";
-import { formatKesFull, rates } from "@/data/rates";
 import { saveInquiry, uploadInquiryPhotos } from "@/lib/inquiries";
 
 const maxPhotoCount = 4;
-const sourcingFeeKes = rates.sourcingFeeKes;
-const manualPaymentName = siteContent.brand.paymentName;
-const manualPaymentPhone = siteContent.brand.phone;
 const maxPhotoSizeBytes = 5 * 1024 * 1024;
 
-type SourcingStep = "details" | "payment" | "submitted";
-
-function formatKes(value: number) {
-  return `KSh ${value.toLocaleString("en-KE")}`;
-}
+type SourcingStep = "details" | "submitted";
 
 function PhotoPreview({
   photo,
@@ -73,7 +64,6 @@ export function SourcingOrderForm() {
   const [description, setDescription] = useState("");
   const [contactMethod, setContactMethod] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
-  const [paymentCode, setPaymentCode] = useState("");
   const [step, setStep] = useState<SourcingStep>("details");
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "submitted" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -92,27 +82,6 @@ export function SourcingOrderForm() {
     setMessage("");
   };
 
-  const continueToPayment = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (!user?.phone) {
-      openAuth("signin");
-      return;
-    }
-
-    const nextItemName = itemName.trim();
-    const nextDescription = description.trim();
-    if (!nextItemName || !nextDescription) {
-      setSubmitState("error");
-      setMessage("Enter the item name and description before submitting.");
-      return;
-    }
-
-    setSubmitState("idle");
-    setMessage("");
-    setStep("payment");
-  };
-
   const submitRequest = async () => {
     if (!user?.phone) {
       openAuth("signin");
@@ -122,18 +91,10 @@ export function SourcingOrderForm() {
     const nextItemName = itemName.trim();
     const nextDescription = description.trim();
     const nextContactMethod = contactMethod.trim() || user.email || user.phone;
-    const nextPaymentCode = paymentCode.trim();
 
     if (!nextItemName || !nextDescription) {
-      setStep("details");
       setSubmitState("error");
-      setMessage("Enter the item name and description before continuing.");
-      return;
-    }
-
-    if (!nextPaymentCode) {
-      setSubmitState("error");
-      setMessage("Paste the M-Pesa payment code before submitting your sourcing request.");
+      setMessage("Enter the item name and description before submitting.");
       return;
     }
 
@@ -161,12 +122,7 @@ export function SourcingOrderForm() {
           productCategory: "Sourcing order",
           description: nextDescription,
           contactMethod: nextContactMethod,
-          photoUrls,
-          priceEstimate: sourcingFeeKes,
-          paymentMethod: "Manual M-Pesa",
-          paymentStatus: "Payment submitted - awaiting admin confirmation",
-          paymentNote: `Customer submitted a manual M-Pesa code for the ${formatKesFull(sourcingFeeKes)} sourcing fee. Confirm payment before reviewing the request.`,
-          paymentCode: nextPaymentCode.toUpperCase()
+          photoUrls
         },
         {
           userId: user.uid,
@@ -180,7 +136,6 @@ export function SourcingOrderForm() {
       setDescription("");
       setContactMethod("");
       setPhotos([]);
-      setPaymentCode("");
       setStep("submitted");
       setSubmitState("submitted");
       setMessage("");
@@ -226,13 +181,8 @@ export function SourcingOrderForm() {
         <form
           className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-soft sm:p-6"
           onSubmit={(event) => {
-            if (step === "details") {
-              continueToPayment(event);
-              return;
-            }
-
             event.preventDefault();
-            if (step === "payment") {
+            if (step === "details") {
               void submitRequest();
             }
           }}
@@ -315,66 +265,14 @@ export function SourcingOrderForm() {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
-            <div>
-              <p className="text-xs font-black uppercase text-slate-500">Sourcing fee</p>
-              <p className="mt-1 text-xl font-black text-ember-500">{formatKes(sourcingFeeKes)}</p>
-            </div>
-            <p className="max-w-xs text-right text-xs font-bold leading-5 text-slate-500">
-              Deducted from your first order purchase.
-            </p>
-          </div>
           </>
-          ) : null}
-
-          {step === "payment" ? (
-            <div className="grid gap-4">
-              <div className="rounded-lg border border-teal-500/25 bg-teal-500/10 p-4">
-                <p className="text-xs font-black uppercase text-teal-700">Sourcing request</p>
-                <p className="mt-1 text-lg font-black text-navy-950">{itemName}</p>
-                <p className="mt-2 text-sm font-bold leading-6 text-slate-600">
-                  Pay the sourcing fee, then enter the M-Pesa confirmation code to submit this request.
-                </p>
-              </div>
-
-              <div className="grid gap-3 border-y border-slate-200 py-4">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-sm font-black text-slate-500">Amount</span>
-                  <span className="text-2xl font-black text-ember-500">{formatKes(sourcingFeeKes)}</span>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-md bg-[#f8fbff] px-3 py-2">
-                    <p className="text-xs font-bold text-slate-500">M-Pesa name</p>
-                    <p className="mt-1 text-sm font-black text-navy-950">{manualPaymentName}</p>
-                  </div>
-                  <div className="rounded-md bg-[#f8fbff] px-3 py-2">
-                    <p className="text-xs font-bold text-slate-500">Mobile number</p>
-                    <p className="mt-1 text-sm font-black text-navy-950">{manualPaymentPhone}</p>
-                  </div>
-                </div>
-              </div>
-
-              <label className="grid gap-2">
-                <span className="text-sm font-black text-navy-950">M-Pesa payment code</span>
-                <input
-                  value={paymentCode}
-                  onChange={(event) => {
-                    setPaymentCode(event.target.value.toUpperCase());
-                    setSubmitState("idle");
-                    setMessage("");
-                  }}
-                  className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm font-bold uppercase text-navy-950 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
-                  placeholder="Paste payment code"
-                />
-              </label>
-            </div>
           ) : null}
 
           {step === "submitted" ? (
             <div className="rounded-lg border border-teal-500/30 bg-teal-500/10 p-4">
-              <p className="text-lg font-black text-teal-700">Waiting payment confirmation</p>
+              <p className="text-lg font-black text-teal-700">Request received</p>
               <p className="mt-2 text-sm font-bold leading-6 text-teal-800">
-                Your sourcing request and payment code were sent to Teekay admin. You can follow its status from your account panel.
+                Your sourcing request was sent to Teekay. We will review it and contact you with a quote. You can follow its status from your account panel.
               </p>
             </div>
           ) : null}
@@ -392,35 +290,11 @@ export function SourcingOrderForm() {
           {step === "details" ? (
             <button
               type="submit"
-              disabled={!user}
+              disabled={!user || submitState === "submitting"}
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-ember-500 px-5 text-sm font-black text-white transition hover:bg-navy-950 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {user ? `Continue to payment - ${formatKes(sourcingFeeKes)}` : "Sign in to continue"}
+              {!user ? "Sign in to continue" : submitState === "submitting" ? "Submitting..." : "Submit sourcing request"}
             </button>
-          ) : null}
-
-          {step === "payment" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setStep("details");
-                  setSubmitState("idle");
-                  setMessage("");
-                }}
-                disabled={submitState === "submitting"}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 px-5 text-sm font-black text-navy-950 transition hover:border-teal-500 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Back
-              </button>
-              <button
-                type="submit"
-                disabled={submitState === "submitting"}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-ember-500 px-5 text-sm font-black text-white transition hover:bg-navy-950 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitState === "submitting" ? "Submitting..." : "I paid - submit request"}
-              </button>
-            </div>
           ) : null}
 
           {step === "submitted" ? (

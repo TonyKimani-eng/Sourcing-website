@@ -133,7 +133,7 @@ export async function updateInquiryStatus(
   if (status === "Paid") {
     await updateDoc(doc(db, "inquiries", inquiryId), {
       status,
-      paymentStatus: requestType === "sourcing" ? "Sourcing fee confirmed" : "Order received",
+      paymentStatus: requestType === "sourcing" ? "Payment confirmed" : "Order received",
       updatedAt: serverTimestamp()
     });
     return;

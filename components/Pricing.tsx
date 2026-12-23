@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Info, Plane, Search, Ship, X } from "lucide-react";
+import { Info, Plane, Ship, X } from "lucide-react";
 import Image from "next/image";
 import { Container } from "@/components/Container";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -11,7 +11,7 @@ import { formatKesFull, rates } from "@/data/rates";
 
 export function Pricing() {
   const [isCbmOpen, setIsCbmOpen] = useState(false);
-  const icons = [Plane, Ship, Search];
+  const icons = [Plane, Ship];
 
   useEffect(() => {
     if (!isCbmOpen) return undefined;
@@ -25,18 +25,17 @@ export function Pricing() {
       <Container>
         <SectionHeader
           eyebrow="Pricing"
-          title="Clear rates for air, sea, and sourcing"
+          title="Clear rates for air and sea freight"
           description="Use these main rates to estimate your import budget, then contact us for a confirmed quote."
         />
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-2">
           {siteContent.pricing.map((item, index) => {
             const Icon = icons[index] ?? Plane;
             return (
             <article
-              id={item.title === "Sourcing Fee" ? "sourcing-fee" : undefined}
               data-reveal
               style={{ ["--reveal-delay" as string]: `${index * 100}ms` }}
-              className={`group relative scroll-mt-28 overflow-hidden rounded-2xl p-7 shadow-soft ring-1 transition duration-300 hover:-translate-y-1.5 ${
+              className={`group relative overflow-hidden rounded-2xl p-7 shadow-soft ring-1 transition duration-300 hover:-translate-y-1.5 ${
                 item.highlight
                   ? "bg-navy-950 text-white ring-gold-400/40"
                   : "bg-white text-navy-950 ring-slate-200"

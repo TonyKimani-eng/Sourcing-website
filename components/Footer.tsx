@@ -74,8 +74,7 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
           <dl className="mt-4 grid gap-3 text-sm">
             {[
               ["Air freight", `${rates.airUsdPerKg} USD / kg`, rates.airDays],
-              ["Sea freight", `${formatKesShort(rates.seaKesPerCbm)} / CBM`, rates.seaDays],
-              ["Sourcing fee", formatKesShort(rates.sourcingFeeKes), "per order"]
+              ["Sea freight", `${formatKesShort(rates.seaKesPerCbm)} / CBM`, rates.seaDays]
             ].map(([label, value, note]) => (
               <div key={label} className="flex items-center justify-between gap-4 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
                 <dt className="text-white/65">{label}</dt>

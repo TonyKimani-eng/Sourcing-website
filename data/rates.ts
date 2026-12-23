@@ -1,12 +1,11 @@
 /**
  * Single source of truth for Teekay's public rates.
  * Change a number here and every page (hero stats, pricing cards,
- * CBM guide, cost analyzer and sourcing form) updates together.
+ * CBM guide and cost analyzer) updates together.
  */
 export const rates = {
   airUsdPerKg: 13,
   seaKesPerCbm: 70_000,
-  sourcingFeeKes: 5_000,
   airDays: "7-10 days",
   seaDays: "35-40 days"
 } as const;

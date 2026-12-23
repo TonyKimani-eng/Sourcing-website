@@ -34,8 +34,7 @@ export const siteContent = {
     { label: "By Air", value: rates.airDays },
     { label: "By Ship", value: rates.seaDays },
     { label: "Air Freight", value: `${rates.airUsdPerKg} USD per kg` },
-    { label: "Sea Freight", value: `${formatKesShort(rates.seaKesPerCbm)} per CBM` },
-    { label: "Sourcing Fee", value: formatKesShort(rates.sourcingFeeKes) }
+    { label: "Sea Freight", value: `${formatKesShort(rates.seaKesPerCbm)} per CBM` }
   ],
   highlights: [
     "Supplier checks",
@@ -441,12 +440,6 @@ export const siteContent = {
       price: formatKesShort(rates.seaKesPerCbm),
       unit: "per CBM",
       description: "Ideal for furniture, wholesale stock, machines, and larger shipments."
-    },
-    {
-      title: "Sourcing Fee",
-      price: formatKesShort(rates.sourcingFeeKes),
-      unit: "per order",
-      description: "Supplier search, product verification, quote support, and order coordination. Deductible from your first order purchase."
     }
   ],
   warehouses: [

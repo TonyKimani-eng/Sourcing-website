@@ -5,13 +5,13 @@ import { AuthButtons, PurchaseLink } from "@/components/Auth";
 import { Container } from "@/components/Container";
 import { IphoneProductCard } from "@/components/IphoneProductCard";
 import { CatalogSection } from "@/components/CatalogSection";
-import { PhoneCaseSection } from "@/components/PhoneCaseSection";
+import { PhoneCaseShop } from "@/components/PhoneCaseShop";
 import { CategoryBar } from "@/components/CategoryBar";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { SourcingOrderForm } from "@/components/SourcingOrderForm";
 import { PhotoCredits } from "@/components/PhotoCredits";
 import { catalogSections } from "@/data/catalog";
-import { phoneCaseSections } from "@/data/phone-cases";
+import { phoneCaseListings } from "@/data/phone-cases";
 import { productCategories, totalModelCount } from "@/data/product-categories";
 import { assetPath } from "@/data/paths";
 import { siteContent } from "@/data/site";
@@ -136,9 +136,7 @@ export default function ProductsPage() {
         <CatalogSection section={section} key={section.id} />
       ))}
 
-      {phoneCaseSections.map((section) => (
-        <PhoneCaseSection section={section} key={section.id} />
-      ))}
+      <PhoneCaseShop listings={phoneCaseListings} />
 
       <section className="bg-white py-10 sm:py-14">
         <Container>

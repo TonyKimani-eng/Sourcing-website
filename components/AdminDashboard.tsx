@@ -218,7 +218,7 @@ function InquiryCard({ inquiry }: { inquiry: AdminInquiry }) {
                 <div>
                   <p className="text-sm font-black text-navy-950">{item.productName}</p>
                   <p className="mt-1 text-xs font-bold text-slate-500">
-                    {item.storage} / {item.color} / Qty {item.quantity}
+                    {[item.storage, item.color, `Qty ${item.quantity}`].filter(Boolean).join(" / ")}
                   </p>
                 </div>
                 <p className="shrink-0 text-sm font-black text-navy-950">{formatKes(item.subtotal)}</p>

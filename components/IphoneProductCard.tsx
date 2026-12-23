@@ -18,6 +18,8 @@ type IphoneProductCardProps = {
     storageOptions: StorageOption[];
     colorOptions?: string[];
   };
+  /** "model" shows a phone-model dropdown instead of storage buttons. */
+  optionType?: "storage" | "model";
 };
 
 function formatKes(price: number) {
@@ -59,8 +61,10 @@ function ProductPhoto({ src, alt, name }: { src?: string; alt: string; name: str
   );
 }
 
-export function IphoneProductCard({ product }: IphoneProductCardProps) {
+export function IphoneProductCard({ product, optionType = "storage" }: IphoneProductCardProps) {
   const { addItem } = useCart();
+  const isModelChoice = optionType === "model";
+  const optionLabel = (option: StorageOption) => (isModelChoice ? option.storage : formatStorage(option.storage));
   const [selectedStorage, setSelectedStorage] = useState(product.storageOptions[0]?.storage ?? "");
   const [selectedColor, setSelectedColor] = useState(product.colorOptions?.[0] ?? "");
   const [showColorOptions, setShowColorOptions] = useState(false);
@@ -91,33 +95,50 @@ export function IphoneProductCard({ product }: IphoneProductCardProps) {
         <p className="mt-3 text-2xl font-black leading-tight text-ember-500">
           {selectedOption ? formatKes(selectedOption.price) : "Ask for price"}
         </p>
-        <div className="mt-4">
-          <p className="text-xs font-black uppercase text-slate-400">Storage</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {product.storageOptions.map((option) => {
-              const isSelected = option.storage === selectedOption?.storage;
+        {isModelChoice ? (
+          <label className="mt-4 block">
+            <span className="text-xs font-black uppercase text-slate-400">Your phone model</span>
+            <select
+              value={selectedOption?.storage ?? ""}
+              onChange={(event) => setSelectedStorage(event.target.value)}
+              className="mt-2 h-10 w-full rounded-full border border-slate-200 bg-[#f8fbff] px-3 text-sm font-black text-navy-950 outline-none transition focus:border-ember-500"
+            >
+              {product.storageOptions.map((option) => (
+                <option value={option.storage} key={option.storage}>
+                  {option.storage}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <div className="mt-4">
+            <p className="text-xs font-black uppercase text-slate-400">Storage</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {product.storageOptions.map((option) => {
+                const isSelected = option.storage === selectedOption?.storage;
 
-              return (
-                <button
-                  type="button"
-                  className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-black transition ${
-                    isSelected
-                      ? "border-ember-500 bg-ember-500 text-white"
-                      : "border-slate-200 bg-[#f8fbff] text-navy-950 hover:border-ember-500"
-                  }`}
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    setSelectedStorage(option.storage);
-                    setShowColorOptions(Boolean(product.colorOptions?.length));
-                  }}
-                  key={option.storage}
-                >
-                  {formatStorage(option.storage)}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    type="button"
+                    className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-black transition ${
+                      isSelected
+                        ? "border-ember-500 bg-ember-500 text-white"
+                        : "border-slate-200 bg-[#f8fbff] text-navy-950 hover:border-ember-500"
+                    }`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedStorage(option.storage);
+                      setShowColorOptions(Boolean(product.colorOptions?.length));
+                    }}
+                    key={option.storage}
+                  >
+                    {optionLabel(option)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
         {product.colorOptions?.length ? (
           <div className="mt-3">
             <button
@@ -191,7 +212,7 @@ export function IphoneProductCard({ product }: IphoneProductCardProps) {
 
               addItem({
                 productName: product.name,
-                storage: formatStorage(selectedOption.storage),
+                storage: optionLabel(selectedOption),
                 color: selectedColor,
                 unitPrice: selectedOption.price,
                 quantity

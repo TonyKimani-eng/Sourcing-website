@@ -1,7 +1,8 @@
 import { catalogSections } from "@/data/catalog";
+import { phoneCaseSections } from "@/data/phone-cases";
 import { siteContent } from "@/data/site";
 
-export type CategoryIcon = "phone" | "watch" | "shirt" | "cap";
+export type CategoryIcon = "phone" | "watch" | "case" | "shirt" | "cap";
 
 export type ProductCategory = {
   /** Matches the section id on the products page. */
@@ -54,6 +55,14 @@ export function productCategories(): ProductCategory[] {
       badge: String(section.products.length),
       icon: iconFor[section.id] ?? (section.kind === "watch" ? "watch" : "phone"),
       highlights: section.products.slice(0, 4).map((product) => product.name)
+    })),
+    ...phoneCaseSections.map((section) => ({
+      id: section.id,
+      label: section.title,
+      meta: `${section.cases.length} designs`,
+      badge: String(section.cases.length),
+      icon: "case" as CategoryIcon,
+      highlights: section.cases.slice(0, 4).map((item) => item.name)
     })),
     ...extras.map((item) => ({
       id: item.title.toLowerCase().replaceAll(" ", "-"),

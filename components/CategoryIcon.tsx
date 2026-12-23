@@ -1,4 +1,4 @@
-import { Shirt, Smartphone, Watch } from "lucide-react";
+import { Shirt, Smartphone, SmartphoneNfc, Watch } from "lucide-react";
 import type { CategoryIcon as CategoryIconName } from "@/data/product-categories";
 
 function CapIcon({ className }: { className?: string }) {
@@ -22,6 +22,7 @@ function CapIcon({ className }: { className?: string }) {
 
 export function CategoryIcon({ name, className = "h-4 w-4" }: { name: CategoryIconName; className?: string }) {
   if (name === "watch") return <Watch aria-hidden="true" className={className} />;
+  if (name === "case") return <SmartphoneNfc aria-hidden="true" className={className} />;
   if (name === "shirt") return <Shirt aria-hidden="true" className={className} />;
   if (name === "cap") return <CapIcon className={className} />;
   return <Smartphone aria-hidden="true" className={className} />;
